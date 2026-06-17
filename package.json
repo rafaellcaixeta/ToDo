@@ -1,0 +1,43 @@
+{
+  "name": "prioriza",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "start:clear": "expo start --clear",
+    "web": "expo start --web --port 8081",
+    "test": "playwright test --config=tests/playwright.config.ts",
+    "test:report": "playwright show-report tests/evidencias/report"
+  },
+  "dependencies": {
+    "@expo-google-fonts/inter": "^0.2.3",
+    "@expo/metro-runtime": "~6.1.2",
+    "@react-native-community/datetimepicker": "^8.4.4",
+    "babel-preset-expo": "~54.0.10",
+    "dayjs": "^1.11.13",
+    "expo": "~54.0.0",
+    "expo-crypto": "~15.0.9",
+    "expo-font": "~14.0.12",
+    "expo-linking": "~8.0.12",
+    "expo-router": "~6.0.24",
+    "expo-secure-store": "~15.0.8",
+    "expo-splash-screen": "~31.0.13",
+    "expo-sqlite": "~16.0.10",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-hook-form": "^7.54.2",
+    "react-native": "^0.81.5",
+    "react-native-gesture-handler": "~2.28.0",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-web": "^0.21.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@playwright/test": "^1.61.0",
+    "@types/react": "~19.1.10",
+    "typescript": "^5.3.3"
+  }
+}

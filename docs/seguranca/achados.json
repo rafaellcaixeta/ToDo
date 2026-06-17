@@ -1,0 +1,58 @@
+[
+  {
+    "id": "VULN-M1-001",
+    "categoria": "M1 — Improper Credential Usage",
+    "arquivo": "src/servicos/autenticacaoServico.ts",
+    "linha": 7,
+    "risco": "Crítico",
+    "cwe": "CWE-916",
+    "evidencia": "Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, senha)",
+    "causa": "SHA-256 sem salt e sem iterações — hash rápido e determinístico, vulnerável a rainbow tables e ataques de dicionário com GPU",
+    "correcao": "Substituir por PBKDF2 com salt aleatório de 16 bytes e mínimo 210.000 iterações (OWASP 2023) usando @noble/hashes",
+    "impacto": { "confidencialidade": "Alto", "integridade": "Alto", "disponibilidade": "Baixo" },
+    "prazo": "Imediato",
+    "status": "Pendente"
+  },
+  {
+    "id": "VULN-M1-002",
+    "categoria": "M1 — Improper Credential Usage",
+    "arquivo": "src/contextos/AutenticacaoContexto.tsx",
+    "linha": 46,
+    "risco": "Alto",
+    "cwe": "CWE-287",
+    "evidencia": "armazenamento.definirItem(CHAVE_SESSAO, String(resultado.dados.id))",
+    "causa": "Token de sessão é o ID inteiro do usuário — previsível, sem entropia, sem validade e irrevogável",
+    "correcao": "Gerar token de 32 bytes com Crypto.getRandomBytes(32), armazenar em tabela 'sessoes' com campo 'expira_em', persistir apenas o token no SecureStore",
+    "impacto": { "confidencialidade": "Alto", "integridade": "Médio", "disponibilidade": "Baixo" },
+    "prazo": "Curto prazo",
+    "status": "Pendente"
+  },
+  {
+    "id": "VULN-M1-003",
+    "categoria": "M1 — Improper Credential Usage",
+    "arquivo": "src/servicos/armazenamentoSeguro.web.ts",
+    "linha": 2,
+    "risco": "Médio",
+    "cwe": "CWE-922",
+    "evidencia": "localStorage.getItem(chave) / localStorage.setItem(chave, valor)",
+    "causa": "localStorage acessível por qualquer JS na origem (XSS) e sem criptografia em repouso; contrasta com expo-secure-store (iOS Keychain/Android Keystore) usado no build nativo",
+    "correcao": "Usar sessionStorage para sessões temporárias ou aceitar limitação com mitigação via CSP e tokens opacos (VULN-M1-002)",
+    "impacto": { "confidencialidade": "Médio", "integridade": "Baixo", "disponibilidade": "Baixo" },
+    "prazo": "Médio prazo",
+    "status": "Pendente"
+  },
+  {
+    "id": "VULN-M1-004",
+    "categoria": "M1 — Improper Credential Usage",
+    "arquivo": "tests/e2e/autenticacao.spec.ts",
+    "linha": 6,
+    "risco": "Baixo",
+    "cwe": "CWE-798",
+    "evidencia": "const SENHA_BASE = 'Senha@123'",
+    "causa": "Credenciais de teste hardcoded em arquivos commitados — pode ativar alertas em ferramentas de SAST/secret scanning e normalizar má prática",
+    "correcao": "Externalizar para variável de ambiente TEST_SENHA em arquivo .env.test coberto pelo .gitignore",
+    "impacto": { "confidencialidade": "Baixo", "integridade": "Baixo", "disponibilidade": "Baixo" },
+    "prazo": "Médio prazo",
+    "status": "Pendente"
+  }
+]

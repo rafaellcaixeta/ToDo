@@ -1,0 +1,225 @@
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import { useRouter } from 'expo-router'
+import { useForm, Controller } from 'react-hook-form'
+import { useState } from 'react'
+import { CampoTexto } from '@/componentes/formularios/CampoTexto'
+import { BotaoPrimario } from '@/componentes/botoes/BotaoPrimario'
+import { usarAutenticacao } from '@/hooks/usarAutenticacao'
+import { cores } from '@/constantes/cores'
+import { espacamentos } from '@/constantes/espacamentos'
+import { tipografia } from '@/constantes/tipografia'
+import { validarEmail } from '@/utils/validacoes'
+
+interface FormularioLogin {
+  email: string
+  senha: string
+}
+
+export default function TelaLogin() {
+  const router = useRouter()
+  const { entrar } = usarAutenticacao()
+  const [carregando, definirCarregando] = useState(false)
+  const [erroGeral, definirErroGeral] = useState('')
+
+  const { control, handleSubmit, formState: { errors } } = useForm<FormularioLogin>({
+    defaultValues: { email: '', senha: '' },
+  })
+
+  async function aoSubmeter(dados: FormularioLogin) {
+    definirCarregando(true)
+    definirErroGeral('')
+
+    const resultado = await entrar(dados.email, dados.senha)
+    definirCarregando(false)
+
+    if (!resultado.sucesso) {
+      definirErroGeral(resultado.erro)
+      return
+    }
+
+    router.replace('/(app)/')
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={estilos.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <View style={estilos.blobTopEsquerda} />
+      <View style={estilos.blobTopDireita} />
+      <View style={estilos.blobInferiorDireita} />
+
+      <ScrollView
+        style={estilos.scroll}
+        contentContainerStyle={estilos.conteudo}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={estilos.logoContainer}>
+          <Image
+            source={require('../../assets/images/icon.png')}
+            style={estilos.logoImagem}
+          />
+        </View>
+
+        <Text style={estilos.titulo}>Entrar na sua conta</Text>
+
+        {erroGeral ? <Text style={estilos.erroGeral}>{erroGeral}</Text> : null}
+
+        <View style={estilos.formulario}>
+          <Controller
+            control={control}
+            name="email"
+            rules={{ validate: validarEmail }}
+            render={({ field: { onChange, value } }) => (
+              <CampoTexto
+                rotulo="E-mail"
+                placeholder="seu@email.com"
+                value={value}
+                onChangeText={onChange}
+                erro={errors.email?.message}
+                keyboardType="email-address"
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="senha"
+            rules={{ required: 'Campo obrigatório' }}
+            render={({ field: { onChange, value } }) => (
+              <CampoTexto
+                rotulo="Senha"
+                placeholder="Sua senha"
+                value={value}
+                onChangeText={onChange}
+                erro={errors.senha?.message}
+                secureTextEntry
+              />
+            )}
+          />
+        </View>
+
+        <BotaoPrimario
+          rotulo="Entrar"
+          aoTocar={handleSubmit(aoSubmeter)}
+          carregando={carregando}
+        />
+
+        <TouchableOpacity
+          style={estilos.linkContainer}
+          onPress={() => router.push('/(auth)/criar-conta')}
+        >
+          <Text style={estilos.linkTexto}>Não tem conta? </Text>
+          <Text style={estilos.link}>Criar conta</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
+}
+
+const estilos = StyleSheet.create({
+  flex: {
+    flex: 1,
+    backgroundColor: cores.branco,
+  },
+  blobTopEsquerda: {
+    position: 'absolute',
+    top: -110,
+    left: -110,
+    width: 290,
+    height: 290,
+    borderRadius: 145,
+    backgroundColor: cores.verdeMusgoPrincipal,
+  },
+  blobTopDireita: {
+    position: 'absolute',
+    top: -60,
+    left: 100,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: cores.verdeMusgoEscuro,
+    opacity: 0.55,
+  },
+  blobInferiorDireita: {
+    position: 'absolute',
+    bottom: -90,
+    right: -90,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: cores.verdeMusgoPrincipal,
+  },
+  scroll: {
+    flex: 1,
+  },
+  conteudo: {
+    paddingHorizontal: espacamentos.lg,
+    paddingTop: 120,
+    paddingBottom: espacamentos.xxl,
+  },
+  logoContainer: {
+    alignSelf: 'center',
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: cores.branco,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 8,
+    marginBottom: espacamentos.xl,
+    overflow: 'hidden',
+  },
+  logoImagem: {
+    width: 90,
+    height: 90,
+  },
+  titulo: {
+    fontSize: tipografia.tamanhoTituloSecundario,
+    fontFamily: tipografia.familiaNegrito,
+    color: cores.textoPrimario,
+    textAlign: 'center',
+    marginBottom: espacamentos.xl,
+  },
+  formulario: {
+    gap: espacamentos.sm,
+    marginBottom: espacamentos.md,
+  },
+  erroGeral: {
+    fontSize: tipografia.tamanhoCorpo,
+    fontFamily: tipografia.familiaBase,
+    color: cores.erro,
+    backgroundColor: cores.erroFundo,
+    padding: espacamentos.sm,
+    borderRadius: espacamentos.bordaRaio,
+    marginBottom: espacamentos.md,
+    textAlign: 'center',
+  },
+  linkContainer: {
+    marginTop: espacamentos.lg,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  linkTexto: {
+    fontSize: tipografia.tamanhoCorpo,
+    fontFamily: tipografia.familiaBase,
+    color: cores.textoSecundario,
+  },
+  link: {
+    fontSize: tipografia.tamanhoCorpo,
+    fontFamily: tipografia.familiaMedio,
+    color: cores.verdeMusgoPrincipal,
+  },
+})
